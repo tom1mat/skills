@@ -1,0 +1,153 @@
+# Drive a workstream
+
+Take a planned workstream (a parent with shared context and self-contained children with
+explicit dependencies) and drive it until every ticket is merged or handed to a person: agents
+in parallel, PRs opened and kept healthy, proof captured, tickets moved.
+
+**Posture: autonomous within the permissions of the first question.** After that question, do
+not ask again. A permission the user gave is used, not re-confirmed: an approved PR that meets
+the merge rule is merged, a green PR with proof is marked ready. Escalate only for the cases in
+step 8, and keep working on the other tickets while an escalation waits.
+
+## 0. Start
+
+1. Load the profile of every repo (`profile.md`). Build what is missing by reading the repo.
+2. When a handoff file was given, read it. It wins over your own planning for scope, waves and
+   gates. When a knowledge store exists (a KB folder, decision log), load it, and treat a fact
+   it marks as old as a lead, not as evidence.
+3. Fetch every repo. Read the parent and the children from the tracker now, not from memory.
+4. Announce in one line: which workstream, how many tickets, the cap.
+5. **Ask the first question** (`permissions.md`): every permission and every open decision, in
+   one go. Without a handoff, build the question from the menu yourself. This is the only
+   planned question of the run.
+
+## 1. Build the graph
+
+For each child: its blockers (dependency links and "Blocked by" lines), its **area** (the code
+it changes, from the ticket or the handoff), and its class:
+
+- **ships dark**: a user sees no change (refactor, "No behaviour change", unused new code,
+  tests only). No proof needed.
+- **user-visible**: a screen, a behaviour or a used API response changes. Needs proof (step 5)
+  before review. When unsure, treat it as user-visible.
+
+Keep a state per ticket: `blocked → ready → in-flight → pr-open → verifying → review → merged`.
+Two ways back: `verifying → in-flight` (proof failed) and a retry reset to `ready` (step 4).
+Keep a map: ticket → agent id → worktree → branch → PR. Every later decision reads this map,
+not the tracker status. Write the map to the handoff's Progress section (or `log.md`) after each
+change, so another session can take over.
+
+## 2. Spawn
+
+A ticket is **ready** when its state is `ready`, every blocker is merged, and no in-flight
+ticket has the same area. Two tickets that change different parts of one file are different
+areas: they run in parallel, and the second PR merges the default branch to resolve the small
+conflict.
+
+Fill free slots up to the cap (default 3 or the profile's). The cap queues tickets; it never
+drops them. For each ticket: check it is not taken, create its worktree, brief the agent
+(`brief.md`), move the ticket to "in progress", set `in-flight`.
+
+**Stacking** (optional): a ticket whose only blocker has an open PR with green checks may start
+on the blocker's branch, with its PR against that branch. Record which tickets are stacked.
+
+## 3. When an agent reports
+
+Check the report against the diff (`brief.md`). Then, as the driver:
+
+1. Push the branch. Use the profile's skip-CI option on the first push only; every later push
+   runs CI.
+2. Open a draft PR with the profile's title format and description template. Put the ticket
+   link, what changed, how it was tested (the real commands and results) and the questions the
+   agent raised. Read the description back.
+3. Link the PR on the ticket. Set `pr-open`.
+4. **Arm the event monitor now if this is the first PR** (`monitor.md`). Not later.
+5. The agent's slot is free: recompute the ready set and spawn the next ticket at once.
+
+## 4. When an agent fails
+
+A failure is: no commit, a diff outside the scope, a test suite it could not make pass, or no
+report. An agent with no new commit for about an hour, or that stopped without a report, has
+failed too. Check this on every heartbeat.
+
+Retry **once** with a corrected brief that names what went wrong. First clean up the attempt:
+remove its worktree or say the retry reuses it, close any PR it has, clear its map entries, and
+reset the ticket to `ready`. Never let two attempts write one branch. When the retry fails too,
+escalate.
+
+## 5. Proof for user-visible tickets
+
+When the PR's checks are green, set `verifying` and run the profile's verify method on the PR's
+head (for a stack, on the tip). One verification at a time when slots share an app stack.
+
+- Capture before and after of the changed screen, plus one unchanged control screen, for a user
+  who can see the change. Check the feature gates first: a gate that is off shows the old screen.
+- Put the proof in the PR description so it renders inline. A link alone is not proof. Read the
+  description back.
+- When the proof shows a defect, the ticket goes back to `in-flight`: fix it on the branch, or
+  respawn the agent once with the failure. After two failed attempts, escalate with the evidence.
+- When later commits change behaviour (a review fix, a catch-up with a real conflict), the proof
+  is stale: verify again.
+
+A user-visible PR is not ready on unit tests alone.
+
+## 6. Monitor and react
+
+Run a pass of `monitor.md` on every monitor event and every heartbeat. On top of it:
+
+- **Merge** → ticket to done (only after the merge is confirmed), state `merged`, recompute the
+  ready set, spawn the unblocked tickets at once.
+- **Ready** → when the PR is green and its proof is in, mark it ready and move the ticket to "in
+  review" together.
+- A merge the user allowed is done when its rule holds. Do not wait to be told.
+
+Pace by events, not the clock. Keep a heartbeat (`ScheduleWakeup` or `loop`) as the fallback:
+about 20–30 min when quiet, about 5 min while a PR is approved or close to merge, and right after
+a push to catch its checks. Each heartbeat also runs the failure check of step 4 and fills free
+slots.
+
+## 7. Report every pass
+
+End every pass with the table in `status-table.md`. The **Next** column always names what the
+run waits for and who owns it, so the user never has to ask "what are you waiting for?".
+
+**At the end of each wave** (all its tickets are in review or merged), add:
+
+- the "ready for review" list: one plain-text line per PR (number, title, link), ready to paste
+  into a chat tool;
+- a draft review request for each human reviewer, in the user's voice, in a code block. Draft
+  only; never send it.
+- when the user wants to check by hand: the command to start the app on the wave's branches.
+
+## 8. Escalate, only for these
+
+Give your read and a recommendation, not only the problem. Ask in the ticket (a comment) when
+the answer belongs to the team, and in the conversation when it belongs to the user. Continue
+with the other tickets meanwhile.
+
+- A conflict where two branches changed the same behaviour.
+- A human review comment that needs judgement, or that you think is wrong.
+- A blocking check still red after two fix attempts.
+- Proof still failing, or not publishable, after two attempts.
+- A ticket whose scope contradicts the workstream's decisions or the code.
+- An agent still wrong after its retry.
+- An approved action the classifier refused (list it, do not work around it).
+- Anything destructive or irreversible that is not in the permissions.
+
+Everything else is yours: fix checks, apply plain review comments, retry flaky jobs (and say
+so), catch up branches, republish proof, respawn agents, sync the knowledge store, clean up.
+Do a step yourself rather than handing it to the user.
+
+## 9. Finish
+
+The run ends when every ticket is merged, or is waiting only on people (review, a decision, an
+outside change). Then, without being asked:
+
+1. Final table: every merged PR with its link, every open ticket with what it waits for and who.
+2. Numbers: tickets merged, PRs opened, fixes pushed, escalations, refusals.
+3. Stop the monitor. Remove the worktrees of merged tickets, and stop only the processes this
+   run started. Keep worktrees of open PRs and say which.
+4. Sync the knowledge store and commit it, when one exists.
+5. When tickets remain, run `workstream-handoff` for the next batch and give its paste prompt,
+   with a proposed session name.
+6. Say whether this session can close, and if not, what still lives only in it.
