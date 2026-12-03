@@ -14,7 +14,8 @@ Sections in this order. Short, active sentences, one claim each.
 5. **Waves**: one table per wave: ticket, area, size, gate before start, notes. Then the start
    rule: a ticket starts when its area and a slot are free.
 6. **Merge order**: open PRs first, paired-repo PRs before the PR that needs them, and the
-   catch-up rule after every merge.
+   catch-up rule after every merge. In `batch` mode: the batch close per wave, the PRs it may
+   merge under the merge rule, and who merges the rest.
 7. **Out of scope**: every open ticket not in a wave, with its blocker in a few words.
 8. **First action: one question**: the permission menu, adapted, plus every decision the user
    must make (scope choices, tickets to create, refinements to post).
@@ -34,7 +35,10 @@ Sections in this order. Short, active sentences, one claim each.
 - Every brief makes the agent call the standards skill with the Skill tool and report it.
 - Arm the PR monitor at the first PR. Re-read open threads before any "ready" claim.
 - Judgement calls become a question on the ticket; the run continues with the next ticket.
-- Only the first push of a branch may skip CI.
+- In `per-pr` mode, only the first push of a branch may skip CI. In `batch` mode, PRs stay
+  drafts until the batch close, no branch is caught up while its wave is open, and no PR is
+  flipped ready one by one.
+- Run the profile's before-push steps before every push.
 - Move a ticket to done only after the merge is confirmed.
 - A refused action is reported and skipped, never worked around.
 
@@ -49,7 +53,7 @@ Read <handoff path> and drive it with /workstream (drive.md) on <parent or ticke
 
 First action: one question (multiSelect) with every outward action from the handoff's permission list, plus <the decisions>. Then work without asking again, and skip what I did not approve.
 
-My permissions for this batch, in my own words: <the "on" lines, as sentences that name the tickets and branches>. Never merge a PR without a human approval, never force-push, never push to the default branch.
+My permissions for this batch, in my own words: <the "on" lines, as sentences that name the tickets and branches>. <The merge sentence from `permissions.md`: with the default rule, "Never merge a PR without a human approval."; with a profile merge rule, that rule in my words, naming what you may merge and what you may not.> Never force-push, never push to the default branch.
 
 Rules: agents commit only; you push, open the PRs and move the tickets. Before you create a ticket's worktree, check it is not already taken (branch, worktree, live session, duplicate ticket); if it is, skip it and tell its owner. Arm the PR monitor at the first PR. Judgement calls become a question on the ticket, and you continue with the next ticket. If an approved action is refused, report it and continue; never work around it. Append progress to the handoff's Progress section. At the end of each wave give me the ready-for-review list in plain text. At the end, clean up, write the next handoff if tickets remain, and tell me if this session can close.
 ```

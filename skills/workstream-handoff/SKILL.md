@@ -35,16 +35,24 @@ For each ticket, with evidence read now:
 
 - **A trigger in code** (an API, a contract, a flag): read it on a freshly fetched
   `origin/<base>` at a named SHA. A "done" in the tracker is a lead; the code is the proof.
+  The reverse holds too: a ticket still open whose work a merged PR already did is **done in
+  code**. It joins no wave; the report proposes closing it, or trimming it to what is left.
 - **Open PRs**: state, draft, checks, approvals, open threads, conflicts, commits behind base.
 - **Missing scope or criteria**: gated on a refinement the driving session drafts. When only a
-  person can supply it (a design, a table, a product call), out of scope.
+  person can supply it (a design, a table, a product call), out of scope, unless that person is
+  the user who answers the first question: then it is gated on that answer.
 - **A choice between named options**: gated on it, asked in the first question with your
   recommendation.
 - **Live environment state** cannot be proven from git: record what git shows, and make the
   live check a gate the driving session runs at start.
 - **Already taken**: in each repo, `git branch -a --list '*<KEY>*'` and `git worktree list`;
-  the live sessions (for Claude Code, `claude agents --json`, then search their transcripts for
-  the key); the tracker for a duplicate. A hit is out of scope: name the owner.
+  open PRs that name the key (`gh pr list --search <KEY>`, since branches may be named by
+  feature); an assignee on the ticket; the live sessions (for Claude Code, `claude agents --json`
+  or the session list tool, then search their transcripts for the key); the tracker for a
+  duplicate; a scheduled agent the profile names that may take it first. A hit is out of scope:
+  name the owner.
+- **An outside PR in its area** (open, not this run's, changing the same code): gated on that
+  PR's merge; name it.
 
 Done when every ticket has a class, and every non-free ticket names its blocker and the check
 that proved it.
@@ -59,16 +67,23 @@ areas.
 Files that every ticket only appends to (route tables, translations, barrel exports, service
 clients) are **shared**, not an area: their conflicts are routine, keep both sides.
 
+When the repo ships several tickets in one PR (one feature, one PR), plan them as one **unit**: one
+area, one slot, one branch, one PR, its tickets listed. Every later step and the grant name the
+unit by its tickets.
+
 Done when every free or gated ticket has one area, and the shared files are listed.
 
 ## 4. Waves
 
 - An open PR that needs only review and merge goes in wave 1 without an agent slot. One behind
-  base gets a catch-up merge first.
+  base gets a catch-up merge first, except in `batch` mode, where the batch close catches up.
 - At most one ticket per area in a wave. A later ticket in that area is gated on the earlier
   merge.
 - A ticket starts as soon as its area and a slot are free. It does not wait for the whole wave.
 - Cap 3 slots, unless the profile or the user says otherwise.
+- In `batch` mode, a wave is also the batch its close merges: keep a wave to what one batch
+  close should carry (the profile's batch size when it gives one), and put urgent fixes in an
+  early wave so they merge first.
 - Small follow-ups this conversation recommended (no ticket yet) join a wave gated on "created
   in the first question". Unapproved ones leave the batch and the report lists them.
 
@@ -89,7 +104,9 @@ Put the paste prompt in the file too, so it outlives this conversation.
 
 Use the prompt in `template.md`. The permissions go in it in the first person, as the user's own
 words, with their targets named (`permissions.md` in the `workstream` skill says why). Take the
-defaults from the permission menu and change only what the user said in this conversation.
+defaults from the permission menu and change only what the user said in this conversation and
+what the profile's method fields set (`profile.md`): the CI mode and the merge rule shape the
+permission lines and the merge sentence.
 
 ## 7. Report
 

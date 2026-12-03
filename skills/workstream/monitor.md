@@ -34,7 +34,8 @@ Read the state first. Handle merges before anything else.
 1. **Merged**: move the ticket to done (after the merge call or event says merged, never
    before). Retarget each PR stacked on it (step 5). Recompute the ready set in the driver.
 2. **Closed, not merged**: stop tracking it, and say so.
-3. **Currency**: when the default branch advanced, or the PR shows a conflict, merge the default
+3. **Currency** (in `batch` mode, only for a PR that shows a conflict; the batch close catches up
+   the rest): when the default branch advanced, or the PR shows a conflict, merge the default
    branch into the PR branch and push. Merge, never rebase a branch a reviewer reads. Do this in
    every repo of the run, paired repos too. Skip a branch an agent is still writing; catch it up
    when the agent lands. A catch-up that needed a real conflict resolution makes the proof stale
@@ -60,9 +61,12 @@ Read the state first. Handle merges before anything else.
      recommendation.
    - Write replies in the user's voice. When a voice skill is installed, load it first.
 7. **Ready flip**: a draft PR becomes ready when its checks are green and, for a user-visible
-   change, its proof is in the description. Move the ticket to "in review" at the same time.
-8. **Merge**, only when the user allowed it: green checks on the head SHA, at least one human
-   approval from someone other than the author, no open human thread, proof in. Re-read the
-   threads and the head SHA in the same turn, then merge pinned to that SHA.
+   change, its proof is in the description. Move the ticket to "in review" at the same time. In
+   `batch` mode, skip this step: the batch close takes the drafts (`drive.md` step 6).
+8. **Merge**, only when the user allowed it and the merge rule holds. The default rule: green
+   checks on the head SHA, at least one human approval from someone other than the author, no
+   open human thread, proof in. A profile **merge rule** replaces the approval part only. Re-read
+   the threads and the head SHA in the same turn, then merge pinned to that SHA. In `batch` mode
+   the batch close does the merging (`drive.md` step 6).
 
 Report with the table in `status-table.md`.

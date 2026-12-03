@@ -45,3 +45,7 @@ To plan the next batch for a fresh session, use `/workstream-handoff`.
 The user's `CLAUDE.md`, the repo's `CLAUDE.md` / `AGENTS.md` and the user's memory files win over
 this skill where they are stricter. Before the first question, read the ones about git, CI,
 reviews, merging, tests and verification, and name them in the briefs.
+
+Four **method fields** of the profile (`profile.md`) replace this skill's defaults even where the
+repo's rule is less strict, because the repo owns them: the CI mode, when the PR opens, the steps
+before a push, and the merge rule.

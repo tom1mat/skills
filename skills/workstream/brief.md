@@ -22,8 +22,9 @@ Give each worktree its own dependency folder. A dependency folder shared by syml
 emptied by an install in another worktree.
 
 Right before `git worktree add`, check the ticket is not taken: a branch or worktree with its
-key in any repo of the run, a live session that works on it, or a duplicate ticket. When it is
-taken, skip it, and tell the owner session if you can reach it.
+key in any repo of the run, an open PR that names the key (`gh pr list --search <KEY>`: branches
+may be named by feature), an assignee or member on the ticket, a live session that works on it,
+or a duplicate ticket. When it is taken, skip it, and tell the owner session if you can reach it.
 
 ## The brief, in this order
 

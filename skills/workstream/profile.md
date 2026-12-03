@@ -30,17 +30,30 @@ with the wrong config fails in CI.
 | Field | What it answers |
 |---|---|
 | **forge** | GitHub, GitLab or other. Host. The CLI (`gh`, `glab`). Project path. See `adapters.md`. |
-| **base** | The default branch, read from `git symbolic-ref refs/remotes/origin/HEAD`. Never assume `main`. |
+| **base** | The default branch, read from `git symbolic-ref refs/remotes/origin/HEAD`, or when that is not set, `gh repo view --json defaultBranchRef` / `git remote show origin` ("HEAD branch"). Never assume `main`. |
 | **tracker** | Where tickets live: Jira, Linear, GitHub issues, GitLab issues, or the local file tracker. The status names for "in progress", "in review" and "done". Required fields on create (labels, points). |
 | **commands** | Install, unit tests, lint, format, typecheck: each one exactly as CI runs it, plus how to run one test file. |
-| **ci** | The blocking jobs. Known flaky jobs and time windows. Typical queue time. How to retry one job. How to skip CI on the first push. |
-| **review** | PR title format, description template and where it is, required approvals, merge method (squash or merge), and who may merge. |
+| **ci** | The blocking jobs. Known flaky jobs and time windows. Typical queue time. How to retry one job. How to skip CI on the first push. The **mode** and, in `batch` mode, the **batch close** command (see below). |
+| **review** | PR title format, description template and where it is, required approvals, merge method (squash or merge), and who may merge. The **open PR**, **before push** and **merge rule** fields (see below). |
 | **verify** | How a user-visible change is proven: the skill or command (for example `verify-in-browser`), the environment, the test user, and what the proof must contain in the PR. |
 | **specialists** | The subagent types and the standards skills this project has (developer, test, review). The driver names them in every brief. When there are none, `general-purpose` plus the standards files. |
 | **worktree** | The steps a fresh worktree needs before tests run: submodules (at the pinned commit), env files, dependency install, generated code. What must never be shared between worktrees. |
 | **slots** | What each parallel slot needs for itself: ports, a database name, a browser profile. Default concurrency cap. |
 | **paired repos** | Other repos that change together (translations, contracts, a shared library), and the merge order between them. |
 | **artefacts** | Environment failures in this repo that look like bugs, one line each, with the fix. |
+
+## Method fields
+
+Most fields are facts the method uses. These four change the method itself. Each has a default
+that is this skill's own text; set one only when a repo file says so, and cite that file next to
+it. A set field wins over the skill, even when it is less strict.
+
+| Field | Default | Other value |
+|---|---|---|
+| **ci mode** | `per-pr`: every PR runs its own checks; the run catches each branch up when the base advances. | `batch`: checks cost real money or a scarce budget, and drafts run none. The PRs of a wave stay drafts, are caught up once, and are checked once together by the **batch close** command, which also merges them (`drive.md` step 6). |
+| **open PR** | `after report`: the driver opens the draft PR when the agent reports. | `at claim: <command>`: the repo wants the PR to exist before any work (for example to take its number). The driver runs the command right after the claim. |
+| **before push** | none | Steps the repo requires before any push, such as a review and its receipt that a pre-push hook checks. |
+| **merge rule** | The human-approval rule in `permissions.md`. | The repo's own rule, for example merge groups by kind of change in a repo with no human review. It replaces the approval part only: green checks on the merged head, no open human thread and the proof still hold. |
 
 ## Template
 
@@ -64,10 +77,14 @@ with the wrong config fails in CI.
 - blocking: <jobs>; allowed to fail: <jobs>
 - flaky: <job> during <window>; retry with `<cmd>`
 - first push: `<skip option>`; every later push runs CI
+- mode: <per-pr | batch>; batch close: `<command>` (batch only)
 
 ## review
 - title: `<format>`; description template: `<path>`
 - approvals: <n> from <whom>; merge: <squash | merge>; merges by: <user | agent with rules>
+- open PR: <after report | at claim: `<command>`>
+- before push: <none | steps>
+- merge rule: <default | the repo's rule, with its source>
 
 ## verify
 - user-visible changes: `<skill or command>` against <env>, user <who>

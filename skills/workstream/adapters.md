@@ -23,7 +23,7 @@ so it picks the right host.
 | Resolve a thread | GraphQL `resolveReviewThread` | `glab api -X PUT projects/:id/merge_requests/N/discussions/<d> -f resolved=true` |
 | Approvals | `reviewDecision`, `gh api repos/:o/:r/pulls/N/reviews` | `glab api projects/:id/merge_requests/N/approvals` |
 | Mark ready | `gh pr ready N` | `glab mr update N --ready` |
-| Merge, pinned to the SHA you checked | `gh pr merge N --squash --match-head-commit <sha>` | `glab api -X PUT projects/:id/merge_requests/N/merge -f sha=<sha> -f squash=true` |
+| Merge, pinned to the SHA you checked, with the profile's merge method | `gh pr merge N --squash` (or `--merge`) `--match-head-commit <sha>` | `glab api -X PUT projects/:id/merge_requests/N/merge -f sha=<sha> -f squash=<true or false>` |
 | Skip CI on the first push | `[skip ci]` in the commit message | `git push -o ci.skip` |
 | Upload an image for the PR body | commit it to the branch, or attach in the web UI | `curl --form file=@… <host>/api/v4/projects/:id/uploads` with the token, then embed the relative markdown |
 
