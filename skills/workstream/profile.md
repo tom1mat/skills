@@ -1,0 +1,95 @@
+# The repo profile
+
+The method of this skill is constant. The facts of each repo are not. The profile holds those
+facts, so the second run in a repo starts from them instead of discovering them again. Every
+agent brief, every permission question and every monitor pass reads the profile.
+
+## Where it lives
+
+Look in both places before you conclude there is no profile:
+
+1. `.claude/workstream.md` at the repo root. Use this when the team may see it.
+2. `~/.claude/workstream-profiles/<repo-dir-name>.md`. Use this for a repo you do not own, or
+   when the user does not want the file in the repo.
+
+A workstream that spans several repos has one profile per repo. The handoff names each one.
+
+## Build it by reading, not by trying
+
+Read in this order and stop at the first source that answers a field: `CLAUDE.md` / `AGENTS.md`
+and project skills; the CI config (`.github/workflows/*`, `.gitlab-ci.yml`, others); the
+manifests (`package.json`, `pyproject.toml`, `Makefile`, `justfile`, `docker-compose.yml`); the
+pre-push hooks; the README; the user's memory files. Ask the user only for a field no file
+answers, and ask for all such fields in the first question of the run.
+
+A command in the profile is the command CI runs, not the command you guess. A lint that passes
+with the wrong config fails in CI.
+
+## Fields
+
+| Field | What it answers |
+|---|---|
+| **forge** | GitHub, GitLab or other. Host. The CLI (`gh`, `glab`). Project path. See `adapters.md`. |
+| **base** | The default branch, read from `git symbolic-ref refs/remotes/origin/HEAD`. Never assume `main`. |
+| **tracker** | Where tickets live: Jira, Linear, GitHub issues, GitLab issues, or the local file tracker. The status names for "in progress", "in review" and "done". Required fields on create (labels, points). |
+| **commands** | Install, unit tests, lint, format, typecheck: each one exactly as CI runs it, plus how to run one test file. |
+| **ci** | The blocking jobs. Known flaky jobs and time windows. Typical queue time. How to retry one job. How to skip CI on the first push. |
+| **review** | PR title format, description template and where it is, required approvals, merge method (squash or merge), and who may merge. |
+| **verify** | How a user-visible change is proven: the skill or command (for example `verify-in-browser`), the environment, the test user, and what the proof must contain in the PR. |
+| **specialists** | The subagent types and the standards skills this project has (developer, test, review). The driver names them in every brief. When there are none, `general-purpose` plus the standards files. |
+| **worktree** | The steps a fresh worktree needs before tests run: submodules (at the pinned commit), env files, dependency install, generated code. What must never be shared between worktrees. |
+| **slots** | What each parallel slot needs for itself: ports, a database name, a browser profile. Default concurrency cap. |
+| **paired repos** | Other repos that change together (translations, contracts, a shared library), and the merge order between them. |
+| **artefacts** | Environment failures in this repo that look like bugs, one line each, with the fix. |
+
+## Template
+
+```markdown
+# workstream profile: <repo>
+
+## forge
+- GitLab at <host>, CLI `glab`, project `<group/repo>`; base `<branch>`
+
+## tracker
+- <Jira project KEY | Linear team | GitHub issues | file tracker at <path>>
+- statuses: in progress = "<name>", in review = "<name>", done = "<name>"
+- on create: <labels, points field, components>
+
+## commands (as CI runs them)
+- install: `<cmd>`
+- unit: `<cmd>`; one file: `<cmd> <path>`
+- lint: `<cmd>`; format check: `<cmd>`; typecheck: `<cmd>`
+
+## ci
+- blocking: <jobs>; allowed to fail: <jobs>
+- flaky: <job> during <window>; retry with `<cmd>`
+- first push: `<skip option>`; every later push runs CI
+
+## review
+- title: `<format>`; description template: `<path>`
+- approvals: <n> from <whom>; merge: <squash | merge>; merges by: <user | agent with rules>
+
+## verify
+- user-visible changes: `<skill or command>` against <env>, user <who>
+- proof in the PR: <screenshots inline | video link | report>
+
+## specialists
+- implement: `<subagent type>` (backend), `<subagent type>` (frontend); standards skill `<name>`
+- test: `<type>`; review: `<type>`
+
+## worktree
+- after `git worktree add`: <steps>
+- never share: <node_modules | .venv | db>
+
+## slots
+- cap <n>; slot k uses ports <base + 10k>, db `<name>_k`
+
+## paired repos
+- <repo>: merge first, then re-pin in <repo>
+
+## artefacts
+- <symptom> → <cause> → <fix>
+```
+
+Add one line to **artefacts** or **ci** every time a run meets a surprise. That line is the
+cheapest lesson the next run gets.
