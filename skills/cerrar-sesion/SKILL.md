@@ -16,6 +16,27 @@ ahí y revisá solo lo que pasó después.
 
 ## Pasos
 
+### 0. Primero, lo abierto
+Antes de inventariar o sugerir nada, leé lo que quedó abierto de cierres anteriores:
+
+- **Mejoras abiertas**: en la herramienta de ideas del entorno si hay una (un MCP o un comando
+  que nombre el `CLAUDE.md`); si no, en `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/cerrar-sesion/abiertas.md`.
+- **Pendientes del usuario**: lo que espera una respuesta o acción suya, en el mismo lugar.
+
+Si no hay nada, o el mensaje del usuario dice "dale", "seguí" o "cerrá directo", pasá al paso 1.
+
+Si hay algo, mostralo y **frená**: en este turno no inventariás ni sugerís nada nuevo. Una tabla,
+lo más viejo primero, una fila por ítem: qué es y tu veredicto con una razón de hasta diez
+palabras. El veredicto es uno de:
+
+- **aplicar**: pasa la vara del paso 4 (sirve en muchas sesiones) y el arreglo está claro.
+- **fusionar**: repite otro ítem abierto o una memoria existente; decí cuál.
+- **descartar**: es un detalle de una sola sesión, o el problema ya no existe.
+
+Preguntá con `AskUserQuestion` (`multiSelect`, hasta cuatro opciones, agrupando por veredicto):
+"Aplicar los 'aplicar'", "Descartar los 'descartar'", "Dejar todo abierto", "Seguir con el
+cierre". Hacé lo elegido, sacá del registro lo aplicado y lo descartado, y seguí con el paso 1.
+
 ### 1. Inventario
 Recorré la sesión entera, no solo el final. Si la conversación fue resumida, el transcript
 completo es `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/*/$CLAUDE_CODE_SESSION_ID.jsonl`:
@@ -69,7 +90,32 @@ Uno de tres:
 ### 4. Mejoras
 Mirá la sesión como una retro: los momentos de fricción, no el resultado. Cada candidata
 tiene que señalar un **momento** concreto de la sesión; una sesión sin fricción no tiene
-mejoras, y decirlo es una respuesta válida. Fijate en:
+mejoras, y decirlo es una respuesta válida. La mayoría de los cierres terminan con cero o una
+sugerencia.
+
+**La vara: sirve en muchas sesiones.** Una candidata es sugerencia solo si cumple una de estas:
+
+- **Se repite.** La misma fricción pasó en otra sesión. Probalo: un ítem abierto del paso 0 sobre
+  lo mismo, o un `grep -l '<frase clave>'` en otros transcripts de `projects/`. Nombrá esa sesión.
+- **Cambia toda sesión futura de un tipo.** Por ejemplo: toda revisión de PR, todo handoff,
+  todo borrador de mensaje. Nombrá ese tipo de sesión.
+
+Un detalle de una sola sesión (un ID, una ruta, la rareza de una herramienta, el *gotcha* de un
+ticket) **no** es sugerencia. Si el trabajo sigue, va al ticket o a los docs del proyecto; si no,
+se descarta. No se registra como mejora abierta.
+
+**Preferí el arreglo que actúa al que recuerda.** El orden es: un script, check o hook (corre
+solo), después un cambio a un skill (carga cuando corre el flujo), después una línea en el
+`CLAUDE.md` del repo, y recién después memoria. La memoria se carga en toda sesión y solo
+recuerda: proponela solo cuando nada de lo anterior sirve.
+
+**Tres sugerencias como máximo.** Si pasan más, quedate con las tres que ayudan a más sesiones.
+
+**Presupuesto de memoria.** Contá las líneas del índice `MEMORY.md`. Si pasa de 100, sumá una
+sugerencia de fusionar: nombrá de dos a cinco archivos que dicen lo mismo y el archivo que pasan
+a ser. Una memoria nueva actualiza o reemplaza la que ya cubre el tema.
+
+Para encontrar candidatas, fijate en:
 
 - El usuario **corrigió** a Claude o confirmó un enfoque poco obvio → si es una regla del
   proyecto, al `CLAUDE.md`/docs del repo; si es una preferencia personal, memoria `feedback`.
@@ -84,14 +130,17 @@ mejoras, y decirlo es una respuesta válida. Fijate en:
   tracker y dejar, como mucho, un puntero.
 - Algo que **tiene que pasar después** y no es de esta sesión → ticket nuevo.
 
-Listo cuando cada candidata nombra su momento, su destino y el texto concreto a escribir.
+Listo cuando cada sugerencia nombra su momento, las sesiones a las que ayuda (`Ayuda: …`), su
+destino y el texto concreto a escribir.
 
 ### 5. Ofrecer y aplicar
-Mostrá una tabla corta: los cabos ⚠️/❌ con el arreglo propuesto, y después las mejoras. Una
-línea por fila: qué, dónde va, por qué. Después preguntá con `AskUserQuestion`
+Mostrá una tabla corta: primero los cabos ⚠️/❌ con el arreglo propuesto, y las mejoras al
+final. Una línea por fila: qué, dónde va, por qué. Después preguntá con `AskUserQuestion`
 (`multiSelect`) qué aplicar, agrupando si son más de cuatro.
 
-Aplicá lo elegido. Las escrituras que salen de la máquina (tickets, comentarios, mensajes)
+Aplicá lo elegido. Las mejoras que el usuario no eligió pero quiere para después van al registro
+del paso 0 (la herramienta de ideas o `abiertas.md`), con su `Ayuda: …`, para que el próximo
+cierre las muestre primero. Lo que rechazó no se guarda. Las escrituras que salen de la máquina (tickets, comentarios, mensajes)
 van solo si el usuario las eligió, y commit, push o merge solo con su OK explícito (las reglas
 del repo mandan). Un handoff va a una ruta durable (el repo o `~/Downloads`), nunca a
 `$TMPDIR`, con el formato del skill `handoff`. Listo cuando cada elegida está escrita y
