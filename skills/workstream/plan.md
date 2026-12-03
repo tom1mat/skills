@@ -83,8 +83,8 @@ lost when the session ends.
 - **Test plan**: the tests to write and the exact commands to run.
 - **Dependencies**: "Blocked by <KEY>" or "Independent".
 - **Size**: in the tracker's field, or as a line in the text.
-- **Done when**: draft PR against the right base with green checks; tests pass; a user-visible
-  change has its proof in the PR.
+- **Done when**: draft PR against the right base with green checks (in `batch` mode: a green
+  local gate); tests pass; a user-visible change has its proof in the PR.
 
 Write the prose in the user's register. Code, commands and criteria stay literal.
 

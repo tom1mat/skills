@@ -9,7 +9,8 @@ first, then independent PRs, then blocked and unstarted tickets in their future 
 - **State**: one of `blocked`, `ready`, `in-flight`, `pr-open`, `verifying`, `review`, `merged`,
   `skipped`, `escalated`.
 - **PR**: number and link. Write `draft` after the number while the PR is a draft.
-- **Checks**: `green`, `red: <job>`, `running`, `queued`, or `—`. Read them for the head SHA.
+- **Checks**: `green`, `red: <job>`, `running`, `queued`, or `—`. Read them for the head SHA. In
+  `batch` mode, a draft before its batch close shows `local green` or `local red`.
 - **Review**: approvals by whom, and open human threads as a count, for example
   `1 approval (Ana), 2 open`.
 - **Proof**: `in`, `missing`, `stale`, or `n/a` for a ticket that ships dark.

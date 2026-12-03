@@ -45,8 +45,11 @@ areas: they run in parallel, and the second PR merges the default branch to reso
 conflict.
 
 Fill free slots up to the cap (default 3 or the profile's). The cap queues tickets; it never
-drops them. For each ticket: check it is not taken, create its worktree, brief the agent
-(`brief.md`), move the ticket to "in progress", set `in-flight`.
+drops them. For each ticket: check it is not taken, create its worktree, move the ticket to "in
+progress", run the profile's **open PR** command when it is `at claim` and link the PR on the
+ticket, brief the agent (`brief.md`), set `in-flight`. That command owns its own first push (the
+repo's hooks let it through, or the profile says how); the **before push** steps cover the pushes
+that carry the agent's work.
 
 **Stacking** (optional): a ticket whose only blocker has an open PR with green checks may start
 on the blocker's branch, with its PR against that branch. Record which tickets are stacked.
@@ -55,14 +58,16 @@ on the blocker's branch, with its PR against that branch. Record which tickets a
 
 Check the report against the diff (`brief.md`). Then, as the driver:
 
-1. Push the branch. Use the profile's skip-CI option on the first push only; every later push
-   runs CI.
-2. Open a draft PR with the profile's title format and description template. Put the ticket
-   link, what changed, how it was tested (the real commands and results) and the questions the
-   agent raised. Read the description back.
-3. Link the PR on the ticket. Set `pr-open`.
-4. **Arm the event monitor now if this is the first PR** (`monitor.md`). Not later.
-5. The agent's slot is free: recompute the ready set and spawn the next ticket at once.
+1. Run the profile's **before push** steps, if any (for example a review and its receipt).
+2. Push the branch. In `per-pr` mode, use the profile's skip-CI option on the first push only;
+   every later push runs CI. In `batch` mode a draft runs no checks, so no skip option is needed.
+3. Open a draft PR with the profile's title format and description template, or, when it was
+   opened at claim, fill in its description. Put the ticket link, what changed, how it was tested
+   (the real commands and results) and the questions the agent raised. Read the description back.
+4. Link the PR on the ticket. Set `pr-open`.
+5. **Arm the event monitor now if it is not armed yet** (`monitor.md`). Not later. When PRs open
+   at claim, it is armed at the first claim.
+6. The agent's slot is free: recompute the ready set and spawn the next ticket at once.
 
 ## 4. When an agent fails
 
@@ -77,8 +82,9 @@ escalate.
 
 ## 5. Proof for user-visible tickets
 
-When the PR's checks are green, set `verifying` and run the profile's verify method on the PR's
-head (for a stack, on the tip). One verification at a time when slots share an app stack.
+When the PR's checks are green (in `batch` mode: when its local gate is green), set `verifying`
+and run the profile's verify method on the PR's head (for a stack, on the tip). One
+verification at a time when slots share an app stack.
 
 - Capture before and after of the changed screen, plus one unchanged control screen, for a user
   who can see the change. Check the feature gates first: a gate that is off shows the old screen.
@@ -100,6 +106,22 @@ Run a pass of `monitor.md` on every monitor event and every heartbeat. On top of
 - **Ready** → when the PR is green and its proof is in, mark it ready and move the ticket to "in
   review" together.
 - A merge the user allowed is done when its rule holds. Do not wait to be told.
+
+**In `batch` mode** (the profile's **ci mode**), three things change:
+
+- A PR stays a draft until its wave closes. Its "green" is the agent's local gate, checked
+  against the diff, plus the **before push** steps. Never wait for checks a draft does not get,
+  and never flip PRs one by one: each flip starts a paid check run. Move its ticket to "in
+  review" when it is `pr-open` with that green (and its proof, when user-visible).
+- While the wave is open, do not catch branches up when the base advances. Catch up one branch
+  only for a real conflict.
+- **Close the wave** when each of its tickets is `pr-open` with a green local gate, or escalated.
+  Run the profile's **batch close** command over the PRs the **merge rule** lets the run merge,
+  in merge order. When that command needs ready PRs and does not flip them itself, flip them
+  right before it, all at once; the profile says what those flips cost. Leave the others in review, and say who merges them. When the combined check
+  fails, find the PR that breaks it by running the local gate on subsets, send it back to
+  `in-flight`, and close again without it. Each ticket goes to done only after its own merge is
+  confirmed.
 
 Pace by events, not the clock. Keep a heartbeat (`ScheduleWakeup` or `loop`) as the fallback:
 about 20–30 min when quiet, about 5 min while a PR is approved or close to merge, and right after
