@@ -44,6 +44,7 @@ Gotchas that cost runs before:
 | Dependencies | issue links of type `Blocks` | `blocks` relations | "Blocked by #N" lines | `blocks` links | `blocked_by:` in frontmatter |
 | Move status | transitions (list them first) | state update | labels or close | labels or close | `status:` in frontmatter |
 | Comment | add comment | add comment | `gh issue comment` | `glab issue note` | append to `## Log` |
+| Close with no PR | comment the reason, then the done transition | comment, then the done state | `gh issue close N --comment "<reason>"` | `glab issue note` with the reason, then `glab issue close N` | `status: done` and the reason in `## Log` |
 
 Read every tracker write back. Tools can drop a comment that rides on a transition, and can
 mangle brackets, braces and keys in the text.
