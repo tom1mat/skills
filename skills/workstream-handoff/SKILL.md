@@ -36,7 +36,9 @@ For each ticket, with evidence read now:
 - **A trigger in code** (an API, a contract, a flag): read it on a freshly fetched
   `origin/<base>` at a named SHA. A "done" in the tracker is a lead; the code is the proof.
   The reverse holds too: a ticket still open whose work a merged PR already did is **done in
-  code**. It joins no wave; the report proposes closing it, or trimming it to what is left.
+  code**. It joins no wave. The driving session closes it at start with the profile's **close
+  with no PR**, citing the PR, or trims it to what is left. The handoff never leaves the move to
+  the user.
 - **Open PRs**: state, draft, checks, approvals, open threads, conflicts, commits behind base.
 - **Missing scope or criteria**: gated on a refinement the driving session drafts. When only a
   person can supply it (a design, a table, a product call), out of scope, unless that person is
