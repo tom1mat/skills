@@ -103,6 +103,12 @@ Run a pass of `monitor.md` on every monitor event and every heartbeat. On top of
 
 - **Merge** → ticket to done (only after the merge is confirmed), state `merged`, recompute the
   ready set, spawn the unblocked tickets at once.
+- **Finished with nothing to merge** (a question answered, work a merged PR already did, a
+  duplicate) → close the ticket with the profile's **close with no PR**, with the evidence as its
+  comment, then recompute the ready set. A ticket that is finished only once a person decides
+  something is not finished: escalate it (step 8).
+- **Every tracker move is the run's.** Move each ticket as soon as its evidence is in. Never hand
+  a move to the user, in a report, a handoff or a comment.
 - **Ready** → when the PR is green and its proof is in, mark it ready and move the ticket to "in
   review" together.
 - A merge the user allowed is done when its rule holds. Do not wait to be told.
@@ -165,7 +171,9 @@ Do a step yourself rather than handing it to the user.
 The run ends when every ticket is merged, or is waiting only on people (review, a decision, an
 outside change). Then, without being asked:
 
-1. Final table: every merged PR with its link, every open ticket with what it waits for and who.
+1. Check that every ticket the run touched sits in the status its evidence shows, and move the
+   ones that do not. Then the final table: every merged PR with its link, every open ticket with
+   what it waits for and who.
 2. Numbers: tickets merged, PRs opened, fixes pushed, escalations, refusals.
 3. Stop the monitor. Remove the worktrees of merged tickets, and stop only the processes this
    run started. Keep worktrees of open PRs and say which.

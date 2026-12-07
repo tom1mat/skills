@@ -31,7 +31,7 @@ with the wrong config fails in CI.
 |---|---|
 | **forge** | GitHub, GitLab or other. Host. The CLI (`gh`, `glab`). Project path. See `adapters.md`. |
 | **base** | The default branch, read from `git symbolic-ref refs/remotes/origin/HEAD`, or when that is not set, `gh repo view --json defaultBranchRef` / `git remote show origin` ("HEAD branch"). Never assume `main`. |
-| **tracker** | Where tickets live: Jira, Linear, GitHub issues, GitLab issues, or the local file tracker. The status names for "in progress", "in review" and "done". Required fields on create (labels, points). |
+| **tracker** | Where tickets live: Jira, Linear, GitHub issues, GitLab issues, or the local file tracker. The status names for "in progress", "in review" and "done". How a ticket finished with nothing to merge is closed. Required fields on create (labels, points). |
 | **commands** | Install, unit tests, lint, format, typecheck: each one exactly as CI runs it, plus how to run one test file. |
 | **ci** | The blocking jobs. Known flaky jobs and time windows. Typical queue time. How to retry one job. How to skip CI on the first push. The **mode** and, in `batch` mode, the **batch close** command (see below). |
 | **review** | PR title format, description template and where it is, required approvals, merge method (squash or merge), and who may merge. The **open PR**, **before push** and **merge rule** fields (see below). |
@@ -66,6 +66,7 @@ it. A set field wins over the skill, even when it is less strict.
 ## tracker
 - <Jira project KEY | Linear team | GitHub issues | file tracker at <path>>
 - statuses: in progress = "<name>", in review = "<name>", done = "<name>"
+- close with no PR: `<command, with the reason as its comment>`
 - on create: <labels, points field, components>
 
 ## commands (as CI runs them)

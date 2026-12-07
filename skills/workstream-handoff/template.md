@@ -39,7 +39,9 @@ Sections in this order. Short, active sentences, one claim each.
   drafts until the batch close, no branch is caught up while its wave is open, and no PR is
   flipped ready one by one.
 - Run the profile's before-push steps before every push.
-- Move a ticket to done only after the merge is confirmed.
+- Move a ticket to done only after the merge is confirmed. A ticket finished with nothing to
+  merge is closed by the driver with the profile's close with no PR and its evidence. No tracker
+  move is left to the user.
 - A refused action is reported and skipped, never worked around.
 
 ## Paste prompt

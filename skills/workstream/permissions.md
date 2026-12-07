@@ -48,7 +48,7 @@ marked **ask** is never on by default.
 | Fix failing checks on the run's branches and push the fix. | on |
 | Reply to bot findings, and resolve the threads the run fully fixed. | on |
 | Resolve a human's thread after the run fixed it as asked. | ask |
-| Tracker: move the run's tickets (in progress → in review → done), set estimates, link PRs, comment questions and the review findings the repo wants on the ticket. | on |
+| Tracker: move the run's tickets (in progress → in review → done), close the ones finished with nothing to merge (with the evidence as a comment), set estimates, link PRs, comment questions and the review findings the repo wants on the ticket. | on |
 | Claim the run's tickets and, when the profile opens PRs at claim, run that command (it pushes an empty commit and opens a draft). | on |
 | In `batch` mode, at the batch close, mark ready the PRs the merge rule leaves to a person, so they can review and merge them. | on |
 | Create the follow-up tickets the plan lists. | ask |
