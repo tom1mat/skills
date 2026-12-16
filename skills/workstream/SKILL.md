@@ -30,7 +30,7 @@ action, and never deletes what it did not create.
 | File | Holds |
 |---|---|
 | `profile.md` | The per-repo facts (forge, tracker, commands, CI, verify, specialists, slots). Built once per repo, then reused. |
-| `adapters.md` | GitHub/GitLab and Jira/Linear/GitHub/GitLab/file-tracker commands for each action. |
+| `adapters.md` | GitHub/GitLab and Jira/Linear/Trello/GitHub/GitLab/file-tracker commands for each action. |
 | `permissions.md` | The first question, the permission menu, and why the grant must be in the user's words. |
 | `plan.md` | Planning: slicing rules, the parent, the ticket template, preview and create. |
 | `drive.md` | Driving: graph, areas, spawn, react, proof, escalation, finish. |

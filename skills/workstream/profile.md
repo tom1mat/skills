@@ -38,7 +38,7 @@ with the wrong config fails in CI.
 | **verify** | How a user-visible change is proven: the skill or command (for example `verify-in-browser`), the environment, the test user, and what the proof must contain in the PR. |
 | **specialists** | The subagent types and the standards skills this project has (developer, test, review). The driver names them in every brief. When there are none, `general-purpose` plus the standards files. |
 | **worktree** | The steps a fresh worktree needs before tests run: submodules (at the pinned commit), env files, dependency install, generated code. What must never be shared between worktrees. |
-| **slots** | What each parallel slot needs for itself: ports, a database name, a browser profile. Default concurrency cap. **Gates at once**: how many gates may run on this machine at the same time, across every session. **Gate count**: a command that prints how many gates run on the machine now, read from the machine (databases, containers or processes up), leaving out orphans. |
+| **slots** | What each parallel slot needs for itself: ports, a database name, a browser profile. Default concurrency cap. **Gates at once**: how many gates may run on this machine at the same time, across every session. **Gate count**: a command that prints how many gates run on the machine now, read from the machine (the databases or containers gates bring up), leaving out orphans; or a lock or slot script that waits for a free slot. |
 | **paired repos** | Other repos that change together (translations, contracts, a shared library), and the merge order between them. |
 | **artefacts** | Environment failures in this repo that look like bugs, one line each, with the fix. |
 
@@ -64,7 +64,7 @@ it. A set field wins over the skill, even when it is less strict.
 - GitLab at <host>, CLI `glab`, project `<group/repo>`; base `<branch>`
 
 ## tracker
-- <Jira project KEY | Linear team | GitHub issues | file tracker at <path>>
+- <Jira project KEY | Linear team | Trello board | GitHub issues | file tracker at <path>>
 - statuses: in progress = "<name>", in review = "<name>", done = "<name>" (labels on GitHub/GitLab issues)
 - list free: `<cmd>`; claim: `<cmd>`; link a PR: `<cmd>`; estimate: `<field>`; dependencies: <how written>
 - close with no PR: `<command, with the reason as its comment>`

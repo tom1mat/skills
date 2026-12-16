@@ -41,7 +41,7 @@ Sections in this order. Short, active sentences, one claim each.
   one.
 - Gate the commit, not the tree: review (when the repo requires it) → commit → gate → the rest
   of the before-push steps → push.
-- At most <gates at once> gates at once on this machine, across every session: run
+- At most <gates at once, or 1> gates at once on this machine, across every session: run
   `<gate count>` before each gate, the driver's and every agent's, and wait at the limit.
 - A script's verdict on a check run is a lead; read the run itself before acting on it.
 - Move a ticket to done only after the merge is confirmed. A ticket finished with nothing to
@@ -60,7 +60,7 @@ Read <handoff path> and drive it with /workstream (drive.md) on <parent or ticke
 
 First action: one question (multiSelect) with every outward action from the handoff's permission list, plus <the decisions>. Then work without asking again, and skip what I did not approve.
 
-My permissions for this batch, in my own words: <one sentence per menu line that is on, naming the tickets and branches>. <The merge sentence `permissions.md` gives for this case, naming the PRs by ticket key and the rule; beside any tool, the profile's merge fallback.> Never force-push, never push to the default branch.
+My permissions for this batch, in my own words: <one sentence per menu line that is on, naming the tickets and branches>. <The merge sentence `permissions.md` gives for this case, naming the PRs by ticket key and the rule; beside any tool, the profile's merge fallback command, spelled out.> Never force-push, never push to the default branch, never touch a branch, PR or data this run did not create, never approve a PR as me.
 
-Rules: at most <gates at once> gates at once on this machine, counting other sessions': run `<gate count>` before each gate, yours and every agent's, and wait while it is at the limit. Gate the commit, not the tree. Agents commit only; you push, open the PRs and move the tickets. Before you create a ticket's worktree, check it is not already taken (branch, worktree, live session, duplicate ticket); if it is, skip it and tell its owner. Arm the PR monitor at the first PR. Judgement calls become a question on the ticket, and you continue with the next ticket. If an approved action is refused, report it and continue; never work around it. Append progress to the handoff's Progress section. At the end of each wave give me the ready-for-review list in plain text. At the end, clean up, write the next handoff if tickets remain, and tell me if this session can close.
+Rules: at most <gates at once, or 1 when the profile has none> gates at once on this machine, counting other sessions': run `<gate count>` before each gate, yours and every agent's, and wait while it is at the limit <when the profile has no gate count: "and ask me in the first question how to count them">. Gate the commit, not the tree. Agents commit only; you push, open the PRs and move the tickets. Before you create a ticket's worktree, check it is not already taken (branch, worktree, live session, duplicate ticket); if it is, skip it and tell its owner. Arm the PR monitor at the first PR. Judgement calls become a question on the ticket, and you continue with the next ticket. If an approved action is refused, report it and continue; never work around it. Append progress to the handoff's Progress section. At the end of each wave give me the ready-for-review list in plain text. At the end, clean up, write the next handoff if tickets remain, and tell me if this session can close.
 ```

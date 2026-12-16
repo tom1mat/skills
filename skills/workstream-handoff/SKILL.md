@@ -112,8 +112,8 @@ permission lines and the merge sentence. Done when:
 
 - the grant has a sentence for every menu line that is on, read against the menu line by line;
 - the merge sentence is the one `permissions.md` gives for the case (it enables when the user
-  lets the run merge), names the PRs by ticket key and the rule, and names the profile's merge
-  fallback beside any tool;
+  lets the run merge), names the PRs by ticket key and the rule, and spells out the profile's
+  merge fallback command beside any tool;
 - the prompt carries the gate limit: the profile's **gates at once** and **gate count**, or,
   when the profile has none, one gate at a time and a first-question line that asks for it.
 

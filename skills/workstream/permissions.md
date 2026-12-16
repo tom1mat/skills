@@ -82,16 +82,18 @@ happen. For example, a `per-pr` run with the default rule, where the user lets a
 > of these PRs, pinned to its head SHA, once its checks are green, a human other than its author
 > approved, no human thread is open and its proof is in. Never deploy or reset a shared
 > environment by hand, never post in chat tools, never force-push, never push to the default
-> branch.
+> branch, never touch a branch, PR or data this run did not create, never approve a PR as me.
 
 ### The merge sentence
 
-It names the PRs (by ticket key, by number once they exist) and the rule in force. A tool, when
-it appears, comes with the profile's **merge fallback**: a grant that names one tool is the only
-way the classifier lets the run merge, and a PR that tool refuses stays unmerged.
+It names the PRs (by ticket key, by number once they exist) and the rule in force. When it names
+a tool (a batch close script), it also spells out the profile's **merge fallback** command. The
+classifier reads a grant that names one tool as "only through that tool", so a PR the tool
+refuses would stay unmerged. When the fallback is refused too, the PR waits for the user, and the
+report says so.
 
 | Case | Merge sentence |
 |---|---|
 | Default rule, the user lets agents merge | "Merge each of the PRs for KEY-1 to KEY-6, pinned to its head SHA, once its checks are green, a human other than its author approved, no human thread is open and its proof is in." |
 | Default rule, the user merges | "Leave every merge to me: mark the PRs ready and tell me." |
-| A profile **merge rule** | That rule, naming what the run may merge and what not: "Merge the PRs for KEY-1 to KEY-4 that your profile's rule lets an agent merge (here groups 1 and 2), through the batch close, or the profile's merge fallback for one the batch close refuses; never a group 3 PR unless I say so for that PR." |
+| A profile **merge rule** | That rule, naming what the run may merge and what not: "Merge the PRs for KEY-1 to KEY-4 that your profile's rule lets an agent merge (here groups 1 and 2), through the batch close, or with `<the fallback command>` for one the batch close refuses; never a group 3 PR unless I say so for that PR." |

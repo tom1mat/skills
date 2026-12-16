@@ -37,9 +37,10 @@ or a duplicate ticket. When it is taken, skip it, and tell the owner session if 
    agent is only told about goes unread.
 4. **Commands**: the profile's test, lint, format and typecheck commands, exactly as CI runs
    them. Commit, then run them on the commit (a lint that reads commits misses uncommitted
-   changes); fix in a new commit and run them again. Before each full gate, run the profile's
-   **gate count** and wait while it is at **gates at once**: the limit is per machine, shared
-   with other sessions. When the profile's specialist does not commit, its runs are a working
+   changes); fix in a new commit and run them again. Report the head SHA they passed on. Before
+   each gate (the full check, or any suite that brings up a database or a container), run the
+   profile's **gate count** and wait while it is at **gates at once**, re-running the count in a
+   loop run in the background: the limit is per machine, shared with other sessions. When the profile's specialist does not commit, its runs are a working
    check, still within the limit; the gate that counts is the driver's, on the commit.
 5. **Tests**: test behaviour, one test per behaviour. Extend an existing test with a new row
    (table-driven) instead of copying it; copied tests trip duplication gates.
