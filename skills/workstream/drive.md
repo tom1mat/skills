@@ -94,8 +94,8 @@ Check the report against the diff (`brief.md`). Then, as the driver:
 ## 4. When an agent fails
 
 A failure is: no commit, a diff outside the scope, a test suite it could not make pass, or no
-report. An agent with no new commit for about an hour, or that stopped without a report, has
-failed too. Check this on every heartbeat.
+report. An agent with no new commit (no change in its worktree, for a specialist that does not
+commit) for about an hour, or that stopped without a report, has failed too. Check this on every heartbeat.
 
 Retry **once** with a corrected brief that names what went wrong. First clean up the attempt:
 remove its worktree or say the retry reuses it, close any PR it has, clear its map entries, and

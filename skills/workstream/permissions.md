@@ -52,7 +52,7 @@ marked **ask** is never on by default.
 | Claim the run's tickets and, when the profile opens PRs at claim, run that command (it pushes an empty commit and opens a draft). | on |
 | In `batch` mode, at the batch close, mark ready the PRs the merge rule leaves to a person, so they can review and merge them. | on |
 | Create the follow-up tickets the plan lists. | ask |
-| Merge a PR, pinned to its head SHA, when the merge rule holds. Default rule: checks are green; at least one human other than the author approved; no human thread is open; the proof is in the description. A profile **merge rule** replaces the approval part. In `batch` mode this is the batch close over the PRs the rule allows, and the profile's **merge fallback** for a PR the batch close refuses. | off; on only when the user says agents may merge |
+| Merge a PR, pinned to its head SHA, when the merge rule holds. Default rule: checks are green; at least one human other than the author approved; no human thread is open; the proof is in the description. A profile **merge rule** replaces the approval part. In `batch` mode this is the batch close over the PRs the rule allows, and the profile's **merge fallback** for a PR the batch close refuses. | off; on only when the user says agents may merge. With a profile **merge rule** that lets agents merge, recommended on in the first question, still the user's call |
 | Merge paired PRs (translations, contracts) that only this run's PRs need, when green. | ask |
 | Run the app locally and drive a browser for verification. | on |
 | Create test data in a shared test environment, and quote it in the PR. | ask |

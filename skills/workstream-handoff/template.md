@@ -31,8 +31,10 @@ Sections in this order. Short, active sentences, one claim each.
 
 - One slot has its own ports and database. A ticket that takes a freed slot reuses them.
 - An agent hands back once, with its final report. A progress hand-back ends its run.
-- No new commit for about an hour means the agent stalled: take over or respawn.
-- Agents commit only. The driver pushes, opens PRs and writes to the tracker.
+- No new commit (or, for a specialist that does not commit, no change in its worktree) for about
+  an hour means the agent stalled: take over or respawn.
+- Agents commit only, or leave their changes uncommitted when the profile's specialist does not
+  commit. The driver pushes, opens PRs and writes to the tracker.
 - Every brief makes the agent call the standards skill with the Skill tool and report it.
 - Arm the PR monitor at the first PR. Re-read open threads before any "ready" claim.
 - Judgement calls become a question on the ticket; the run continues with the next ticket.
