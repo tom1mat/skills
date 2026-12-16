@@ -41,7 +41,7 @@ marked **ask** is never on by default.
 
 | Permission | Default |
 |---|---|
-| Push feature branches of this run. Never the default branch. Never force-push, except the one sanctioned retarget after a stacked base squash-merges (`--force-with-lease`). | on |
+| Push feature branches of this run, with CI on (only a push that carries no work may skip it). Never the default branch, never a force-push: stacked branches catch up by merge (`monitor.md` step 5). | on |
 | Open draft PRs for the run's tickets, and edit their descriptions. | on |
 | Mark a PR ready for review when its checks are green and, for a user-visible change, its proof is in the description. | on; in `batch` mode, off (the batch close does it) |
 | Merge the default branch into the run's branches when it advances, and push the catch-up. | on; in `batch` mode, only for a branch with a conflict |
@@ -52,7 +52,7 @@ marked **ask** is never on by default.
 | Claim the run's tickets and, when the profile opens PRs at claim, run that command (it pushes an empty commit and opens a draft). | on |
 | In `batch` mode, at the batch close, mark ready the PRs the merge rule leaves to a person, so they can review and merge them. | on |
 | Create the follow-up tickets the plan lists. | ask |
-| Merge a PR, pinned to its head SHA, when the merge rule holds. Default rule: checks are green; at least one human other than the author approved; no human thread is open; the proof is in the description. A profile **merge rule** replaces the approval part. In `batch` mode this is the batch close over the PRs the rule allows. | off; on only when the user says agents may merge |
+| Merge a PR, pinned to its head SHA, when the merge rule holds. Default rule: checks are green; at least one human other than the author approved; no human thread is open; the proof is in the description. A profile **merge rule** replaces the approval part. In `batch` mode this is the batch close over the PRs the rule allows, and the profile's **merge fallback** for a PR the batch close refuses. | off; on only when the user says agents may merge |
 | Merge paired PRs (translations, contracts) that only this run's PRs need, when green. | ask |
 | Run the app locally and drive a browser for verification. | on |
 | Create test data in a shared test environment, and quote it in the PR. | ask |
@@ -65,15 +65,33 @@ drop databases, containers or data the run did not create; approve a PR as the u
 
 ## The grant paragraph
 
-The paste prompt and the driver's first message hold the "on" lines as first-person sentences,
-for example:
+The paste prompt and the driver's first message hold the grant in the first person: one sentence
+for every menu line that is on (an **ask** line only when the user turned it on), each naming its
+targets; then the merge sentence; then the "never" sentences. Before you give it, read it against
+the menu line by line. A line that is on but missing from the grant is a refusal waiting to
+happen. For example, a `per-pr` run with the default rule, where the user lets agents merge:
 
-> My permissions for this run: push the branches KEY-1 to KEY-6; open draft PRs for them and
+> My permissions for this run: claim KEY-1 to KEY-6 and move them in the tracker (in progress,
+> in review, done after the merge); close the ones finished with nothing to merge, with the
+> evidence; link their PRs, set their estimates, and comment questions and review findings on
+> them. Push the branches KEY-1 to KEY-6; open draft PRs for them, edit their descriptions, and
 > mark each ready when its checks are green and its proof is in; merge the default branch into
-> them when it advances; fix their failing checks; move these tickets in the tracker. Never
-> merge a PR without a human approval, never force-push, never push to the default branch.
+> them when it advances and push the catch-up; fix their failing checks and push the fix; reply
+> to bot findings on them and resolve the threads you fully fixed. Run the app locally and drive
+> a browser to verify them. Sync the knowledge store after each PR opens or merges. Merge each
+> of these PRs, pinned to its head SHA, once its checks are green, a human other than its author
+> approved, no human thread is open and its proof is in. Never deploy or reset a shared
+> environment by hand, never post in chat tools, never force-push, never push to the default
+> branch.
 
-The merge sentence states the rule in force. With the default rule, it is the last sentence
-above. With a profile **merge rule**, say that rule instead, naming what the run may merge and
-what it may not, for example: "merge only the PRs your profile's rule lets an agent merge (here
-groups 1 and 2), through the batch close; never a group 3 PR unless I say so for that PR".
+### The merge sentence
+
+It names the PRs (by ticket key, by number once they exist) and the rule in force. A tool, when
+it appears, comes with the profile's **merge fallback**: a grant that names one tool is the only
+way the classifier lets the run merge, and a PR that tool refuses stays unmerged.
+
+| Case | Merge sentence |
+|---|---|
+| Default rule, the user lets agents merge | "Merge each of the PRs for KEY-1 to KEY-6, pinned to its head SHA, once its checks are green, a human other than its author approved, no human thread is open and its proof is in." |
+| Default rule, the user merges | "Leave every merge to me: mark the PRs ready and tell me." |
+| A profile **merge rule** | That rule, naming what the run may merge and what not: "Merge the PRs for KEY-1 to KEY-4 that your profile's rule lets an agent merge (here groups 1 and 2), through the batch close, or the profile's merge fallback for one the batch close refuses; never a group 3 PR unless I say so for that PR." |
