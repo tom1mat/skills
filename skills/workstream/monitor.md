@@ -46,10 +46,15 @@ Read the state first. Handle merges before anything else.
    log, classify it (code bug, stale test, lint, flaky), fix the cause on the branch, run the
    test locally with the profile command, commit and push. Retry a job only when it is flaky,
    and say so. A job that the profile lists as red in a known time window is retried after the
-   window. A "tests passed" summary is not green: read the errors line too.
-5. **Stacks**: after a stacked base squash-merges, retarget each child to the default branch and
-   `git rebase --onto origin/<base> <old-base-sha>` it, then `push --force-with-lease`. This is
-   the only force-push the run makes, and only on a branch no agent is writing.
+   window. A "tests passed" summary is not green: read the errors line too. A script's verdict
+   on a check run is a lead: read the run itself before you act on a failure it reports.
+5. **Stacks**: after a stacked base merges, retarget each child to the default branch, merge the
+   default branch into the child and push (this catch-up is allowed in `batch` mode too: the
+   child has no other way onto the default branch). In a conflict on lines the base PR changed,
+   keep the child's side: the child already holds the base's work, plus its own changes on top.
+   A conflict with any other change on the default branch is a real conflict: resolve it as in
+   step 3. The run never force-pushes, stacks included. Skip a child an agent is still writing;
+   catch it up when the agent lands.
 6. **Comments**: read every page of threads. Track the newest note of each thread, not only
    open or resolved: a reply in an open thread is a new comment.
    - Bots and static analysis: fix clear findings; skip what the base branch already has;

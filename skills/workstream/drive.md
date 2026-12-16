@@ -51,6 +51,17 @@ ticket, brief the agent (`brief.md`), set `in-flight`. That command owns its own
 repo's hooks let it through, or the profile says how); the **before push** steps cover the pushes
 that carry the agent's work.
 
+**Gate limit.** A gate is the profile's full local check, or any suite that brings up a database
+or a container. Gates count against the profile's **gates at once**, a limit per machine that
+every session on it shares. Before each gate, the driver's or an agent's, run the profile's
+**gate count** (or its lock or slot script, when it names one); while it is at the limit, wait
+(poll it with `Monitor` or a loop run in the background) and work on other tickets meanwhile.
+Counting and starting are two steps, so count again once the gate has started; over the limit,
+stop your own gate and wait. Count from the machine, not from this run's map: the map misses
+other sessions' gates. Leave other sessions' gates running. With no **gates at once** in the
+profile, the run's gates run one at a time, and the first question asks for the real limit and a
+way to count other sessions' gates.
+
 **Stacking** (optional): a ticket whose only blocker has an open PR with green checks may start
 on the blocker's branch, with its PR against that branch. Record which tickets are stacked.
 
@@ -58,9 +69,20 @@ on the blocker's branch, with its PR against that branch. Record which tickets a
 
 Check the report against the diff (`brief.md`). Then, as the driver:
 
-1. Run the profile's **before push** steps, if any (for example a review and its receipt).
-2. Push the branch. In `per-pr` mode, use the profile's skip-CI option on the first push only;
-   every later push runs CI. In `batch` mode a draft runs no checks, so no skip option is needed.
+1. **Gate the commit, not the tree.** A lint that reads commits (trailers, changed-file lists)
+   sees nothing uncommitted, so a gate on a dirty tree can pass falsely. The order: the review
+   the **before push** steps require (if any) and its fixes; commit, with any trailer the repo's
+   lint expects decided now (when the agent already committed, its commit plus your fix commits);
+   the profile's gate on the head commit, within the gate limit (step 2); the rest of the
+   **before push** steps (for example a review receipt). When the agent's report shows the gate
+   green on that same head SHA (checked against the branch), do not run it again. A failed gate:
+   fix in a new commit and gate again.
+2. Push the branch with CI on. The profile's skip-CI option belongs only on a push that carries
+   no work (the empty commit of an at-claim **open PR** command): a skipped head has no checks,
+   and in `per-pr` mode its ready flip would wait for a later push that may never come. When a
+   PR's head shows no check run, start one (`adapters.md`). In `batch` mode a draft runs no checks
+   either way. A push that carries work runs the **before push** steps first, even an empty
+   commit made only to start checks.
 3. Open a draft PR with the profile's title format and description template, or, when it was
    opened at claim, fill in its description. Put the ticket link, what changed, how it was tested
    (the real commands and results) and the questions the agent raised. Read the description back.
@@ -72,8 +94,8 @@ Check the report against the diff (`brief.md`). Then, as the driver:
 ## 4. When an agent fails
 
 A failure is: no commit, a diff outside the scope, a test suite it could not make pass, or no
-report. An agent with no new commit for about an hour, or that stopped without a report, has
-failed too. Check this on every heartbeat.
+report. An agent with no new commit (no change in its worktree, for a specialist that does not
+commit) for about an hour, or that stopped without a report, has failed too. Check this on every heartbeat.
 
 Retry **once** with a corrected brief that names what went wrong. First clean up the attempt:
 remove its worktree or say the retry reuses it, close any PR it has, clear its map entries, and
@@ -124,8 +146,11 @@ Run a pass of `monitor.md` on every monitor event and every heartbeat. On top of
 - **Close the wave** when each of its tickets is `pr-open` with a green local gate, or escalated.
   Run the profile's **batch close** command over the PRs the **merge rule** lets the run merge,
   in merge order. When that command needs ready PRs and does not flip them itself, flip them
-  right before it, all at once; the profile says what those flips cost. Leave the others in review, and say who merges them. When the combined check
-  fails, find the PR that breaks it by running the local gate on subsets, send it back to
+  right before it, all at once; the profile says what those flips cost. When the batch close
+  refuses a PR the merge rule allows (for example a set it cannot end with), merge that PR with
+  the profile's **merge fallback**; with none, it waits, and the report says why. Leave the
+  others in review, and say who merges them. When the combined check
+  fails, read the check run itself (a script's verdict is a lead), then find the PR that breaks it by running the local gate on subsets, send it back to
   `in-flight`, and close again without it. Each ticket goes to done only after its own merge is
   confirmed.
 

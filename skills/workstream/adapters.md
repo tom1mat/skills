@@ -24,7 +24,8 @@ so it picks the right host.
 | Approvals | `reviewDecision`, `gh api repos/:o/:r/pulls/N/reviews` | `glab api projects/:id/merge_requests/N/approvals` |
 | Mark ready | `gh pr ready N` | `glab mr update N --ready` |
 | Merge, pinned to the SHA you checked, with the profile's merge method | `gh pr merge N --squash` (or `--merge`) `--match-head-commit <sha>` | `glab api -X PUT projects/:id/merge_requests/N/merge -f sha=<sha> -f squash=<true or false>` |
-| Skip CI on the first push | `[skip ci]` in the commit message | `git push -o ci.skip` |
+| Skip CI on a push that carries no work | `[skip ci]` in the commit message | `git push -o ci.skip` |
+| Start checks on a head that has none | `gh workflow run <workflow> --ref <branch>` when it has `workflow_dispatch`, else push an empty commit without the skip | `glab ci run --branch <branch>` |
 | Upload an image for the PR body | commit it to the branch, or attach in the web UI | `curl --form file=@… <host>/api/v4/projects/:id/uploads` with the token, then embed the relative markdown |
 
 Gotchas that cost runs before:
@@ -37,14 +38,21 @@ Gotchas that cost runs before:
 
 ## Tracker
 
-| Action | Jira | Linear | GitHub issues | GitLab issues | File tracker |
-|---|---|---|---|---|---|
-| Read a ticket | Atlassian MCP `jira_get_issue` or `acli` | Linear MCP | `gh issue view N` | `glab issue view N` | read the file |
-| Children of the workstream | JQL `parent = KEY` | sub-issues | sub-issues, or the task list in the parent | child items of the epic, or linked issues | files in `tickets/` |
-| Dependencies | issue links of type `Blocks` | `blocks` relations | "Blocked by #N" lines | `blocks` links | `blocked_by:` in frontmatter |
-| Move status | transitions (list them first) | state update | labels or close | labels or close | `status:` in frontmatter |
-| Comment | add comment | add comment | `gh issue comment` | `glab issue note` | append to `## Log` |
-| Close with no PR | comment the reason, then the done transition | comment, then the done state | `gh issue close N --comment "<reason>"` | `glab issue note` with the reason, then `glab issue close N` | `status: done` and the reason in `## Log` |
+| Action | Jira | Linear | Trello | GitHub issues | GitLab issues | File tracker |
+|---|---|---|---|---|---|---|
+| Read a ticket | Atlassian MCP `jira_get_issue` or `acli` | Linear MCP | REST `GET /1/cards/<id>`, or the repo's wrapper | `gh issue view N` | `glab issue view N` | read the file |
+| Free tickets | JQL on status and no assignee | unassigned issues in the start state | cards in the start list with no member | open, no assignee, no in-progress label | same as GitHub | `status: ready` |
+| Children of the workstream | JQL `parent = KEY` | sub-issues | the parent card's checklist, or a label | sub-issues, or the task list in the parent | child items of the epic, or linked issues | files in `tickets/` |
+| Dependencies | issue links of type `Blocks` | `blocks` relations | "Blocked by <card link>" lines (no native link) | "Blocked by #N" lines | `blocks` links | `blocked_by:` in frontmatter |
+| Claim | assign, then the in-progress transition | assign, then the started state | add the member, then move to the in-progress list | `gh issue edit N --add-assignee @me` and the in-progress label | `glab issue update N --assignee` and the label | `status: in-progress` |
+| Move status | transitions (list them first) | state update | move to the status's list | labels, or close for done | labels, or close for done | `status:` in frontmatter |
+| Link a PR | the key in the branch or PR title (dev panel), or a remote link | the key in the branch (integration), or an attachment | attach the PR URL | `#N` in the PR body | `#N` in the MR description | `pr:` in frontmatter |
+| Estimate | the points field | the estimate field | the profile's custom field or label | a label or a project field | `/estimate`, or weight | `estimate:` in frontmatter |
+| Comment | add comment | add comment | `POST /1/cards/<id>/actions/comments` | `gh issue comment` | `glab issue note` | append to `## Log` |
+| Close with no PR | comment the reason, then the done transition | comment, then the done state | comment the reason, then move to the done list | `gh issue close N --comment "<reason>"` | `glab issue note` with the reason, then `glab issue close N` | `status: done` and the reason in `## Log` |
+
+A repo wrapper for the tracker (a script the profile names) wins over this table. `Closes #N` in a
+PR body closes the issue on merge: use it only when that is the run's done move.
 
 Read every tracker write back. Tools can drop a comment that rides on a transition, and can
 mangle brackets, braces and keys in the text.

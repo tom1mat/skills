@@ -31,14 +31,14 @@ with the wrong config fails in CI.
 |---|---|
 | **forge** | GitHub, GitLab or other. Host. The CLI (`gh`, `glab`). Project path. See `adapters.md`. |
 | **base** | The default branch, read from `git symbolic-ref refs/remotes/origin/HEAD`, or when that is not set, `gh repo view --json defaultBranchRef` / `git remote show origin` ("HEAD branch"). Never assume `main`. |
-| **tracker** | Where tickets live: Jira, Linear, GitHub issues, GitLab issues, or the local file tracker. The status names for "in progress", "in review" and "done". How a ticket finished with nothing to merge is closed. Required fields on create (labels, points). |
+| **tracker** | Where tickets live: Jira, Linear, Trello, GitHub issues, GitLab issues, or the local file tracker. The status names for "in progress", "in review" and "done" (on GitHub and GitLab issues, the labels). How to list free tickets, claim one, link a PR, set an estimate, and write a dependency. How a ticket finished with nothing to merge is closed. Required fields on create (labels, points). When `adapters.md` has no column for the tracker, a command for every row of its tracker table. |
 | **commands** | Install, unit tests, lint, format, typecheck: each one exactly as CI runs it, plus how to run one test file. |
-| **ci** | The blocking jobs. Known flaky jobs and time windows. Typical queue time. How to retry one job. How to skip CI on the first push. The **mode** and, in `batch` mode, the **batch close** command (see below). |
-| **review** | PR title format, description template and where it is, required approvals, merge method (squash or merge), and who may merge. The **open PR**, **before push** and **merge rule** fields (see below). |
+| **ci** | The blocking jobs. Known flaky jobs and time windows. Typical queue time. How to retry one job. How to skip CI on a push that carries no work, and how to start a check run on a head that has none. The **mode** and, in `batch` mode, the **batch close** command (see below). |
+| **review** | PR title format, description template and where it is, required approvals, merge method (squash or merge), and who may merge. The **open PR**, **before push** and **merge rule** fields (see below). The **merge fallback**: what merges a PR the rule allows when the usual merge or the batch close refuses it (for example a plain pinned merge for a set the batch close cannot end with). |
 | **verify** | How a user-visible change is proven: the skill or command (for example `verify-in-browser`), the environment, the test user, and what the proof must contain in the PR. |
 | **specialists** | The subagent types and the standards skills this project has (developer, test, review). The driver names them in every brief. When there are none, `general-purpose` plus the standards files. |
 | **worktree** | The steps a fresh worktree needs before tests run: submodules (at the pinned commit), env files, dependency install, generated code. What must never be shared between worktrees. |
-| **slots** | What each parallel slot needs for itself: ports, a database name, a browser profile. Default concurrency cap. |
+| **slots** | What each parallel slot needs for itself: ports, a database name, a browser profile. Default concurrency cap. **Gates at once**: how many gates may run on this machine at the same time, across every session. **Gate count**: a command that prints how many gates run on the machine now, read from the machine (the databases or containers gates bring up), leaving out orphans; or a lock or slot script that waits for a free slot. |
 | **paired repos** | Other repos that change together (translations, contracts, a shared library), and the merge order between them. |
 | **artefacts** | Environment failures in this repo that look like bugs, one line each, with the fix. |
 
@@ -64,8 +64,9 @@ it. A set field wins over the skill, even when it is less strict.
 - GitLab at <host>, CLI `glab`, project `<group/repo>`; base `<branch>`
 
 ## tracker
-- <Jira project KEY | Linear team | GitHub issues | file tracker at <path>>
-- statuses: in progress = "<name>", in review = "<name>", done = "<name>"
+- <Jira project KEY | Linear team | Trello board | GitHub issues | file tracker at <path>>
+- statuses: in progress = "<name>", in review = "<name>", done = "<name>" (labels on GitHub/GitLab issues)
+- list free: `<cmd>`; claim: `<cmd>`; link a PR: `<cmd>`; estimate: `<field>`; dependencies: <how written>
 - close with no PR: `<command, with the reason as its comment>`
 - on create: <labels, points field, components>
 
@@ -77,7 +78,7 @@ it. A set field wins over the skill, even when it is less strict.
 ## ci
 - blocking: <jobs>; allowed to fail: <jobs>
 - flaky: <job> during <window>; retry with `<cmd>`
-- first push: `<skip option>`; every later push runs CI
+- skip CI, only on a push with no work: `<option>`; start a run on a head with none: `<cmd>`
 - mode: <per-pr | batch>; batch close: `<command>` (batch only)
 
 ## review
@@ -86,6 +87,7 @@ it. A set field wins over the skill, even when it is less strict.
 - open PR: <after report | at claim: `<command>`>
 - before push: <none | steps>
 - merge rule: <default | the repo's rule, with its source>
+- merge fallback: <none | `<command>` for <which PRs>>
 
 ## verify
 - user-visible changes: `<skill or command>` against <env>, user <who>
@@ -101,6 +103,7 @@ it. A set field wins over the skill, even when it is less strict.
 
 ## slots
 - cap <n>; slot k uses ports <base + 10k>, db `<name>_k`
+- gates at once: <n> per machine; gate count: `<command>`
 
 ## paired repos
 - <repo>: merge first, then re-pin in <repo>

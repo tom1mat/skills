@@ -15,7 +15,8 @@ Sections in this order. Short, active sentences, one claim each.
    rule: a ticket starts when its area and a slot are free.
 6. **Merge order**: open PRs first, paired-repo PRs before the PR that needs them, and the
    catch-up rule after every merge. In `batch` mode: the batch close per wave, the PRs it may
-   merge under the merge rule, and who merges the rest.
+   merge under the merge rule, the profile's merge fallback for a PR the batch close refuses, and
+   who merges the rest.
 7. **Out of scope**: every open ticket not in a wave, with its blocker in a few words.
 8. **First action: one question**: the permission menu, adapted, plus every decision the user
    must make (scope choices, tickets to create, refinements to post).
@@ -30,15 +31,21 @@ Sections in this order. Short, active sentences, one claim each.
 
 - One slot has its own ports and database. A ticket that takes a freed slot reuses them.
 - An agent hands back once, with its final report. A progress hand-back ends its run.
-- No new commit for about an hour means the agent stalled: take over or respawn.
-- Agents commit only. The driver pushes, opens PRs and writes to the tracker.
+- No new commit (or, for a specialist that does not commit, no change in its worktree) for about
+  an hour means the agent stalled: take over or respawn.
+- Agents commit only, or leave their changes uncommitted when the profile's specialist does not
+  commit. The driver pushes, opens PRs and writes to the tracker.
 - Every brief makes the agent call the standards skill with the Skill tool and report it.
 - Arm the PR monitor at the first PR. Re-read open threads before any "ready" claim.
 - Judgement calls become a question on the ticket; the run continues with the next ticket.
-- In `per-pr` mode, only the first push of a branch may skip CI. In `batch` mode, PRs stay
-  drafts until the batch close, no branch is caught up while its wave is open, and no PR is
-  flipped ready one by one.
-- Run the profile's before-push steps before every push.
+- Only a push that carries no work may skip CI. In `batch` mode, PRs stay drafts until the
+  batch close, no branch is caught up while its wave is open, and no PR is flipped ready one by
+  one.
+- Gate the commit, not the tree: review (when the repo requires it) → commit → gate → the rest
+  of the before-push steps → push.
+- At most <gates at once, or 1> gates at once on this machine, across every session: run
+  `<gate count>` before each gate, the driver's and every agent's, and wait at the limit.
+- A script's verdict on a check run is a lead; read the run itself before acting on it.
 - Move a ticket to done only after the merge is confirmed. A ticket finished with nothing to
   merge is closed by the driver with the profile's close with no PR and its evidence. No tracker
   move is left to the user.
@@ -55,7 +62,7 @@ Read <handoff path> and drive it with /workstream (drive.md) on <parent or ticke
 
 First action: one question (multiSelect) with every outward action from the handoff's permission list, plus <the decisions>. Then work without asking again, and skip what I did not approve.
 
-My permissions for this batch, in my own words: <the "on" lines, as sentences that name the tickets and branches>. <The merge sentence from `permissions.md`: with the default rule, "Never merge a PR without a human approval."; with a profile merge rule, that rule in my words, naming what you may merge and what you may not.> Never force-push, never push to the default branch.
+My permissions for this batch, in my own words: <one sentence per menu line that is on, naming the tickets and branches>. <The merge sentence `permissions.md` gives for this case, naming the PRs by ticket key and the rule; beside any tool, the profile's merge fallback command, spelled out.> Never force-push, never push to the default branch, never touch a branch, PR or data this run did not create, never approve a PR as me.
 
-Rules: agents commit only; you push, open the PRs and move the tickets. Before you create a ticket's worktree, check it is not already taken (branch, worktree, live session, duplicate ticket); if it is, skip it and tell its owner. Arm the PR monitor at the first PR. Judgement calls become a question on the ticket, and you continue with the next ticket. If an approved action is refused, report it and continue; never work around it. Append progress to the handoff's Progress section. At the end of each wave give me the ready-for-review list in plain text. At the end, clean up, write the next handoff if tickets remain, and tell me if this session can close.
+Rules: at most <gates at once, or 1 when the profile has none> gates at once on this machine, counting other sessions': run `<gate count>` before each gate, yours and every agent's, and wait while it is at the limit <when the profile has no gate count: "and ask me in the first question how to count them">. Gate the commit, not the tree. Agents commit only; you push, open the PRs and move the tickets. Before you create a ticket's worktree, check it is not already taken (branch, worktree, live session, duplicate ticket); if it is, skip it and tell its owner. Arm the PR monitor at the first PR. Judgement calls become a question on the ticket, and you continue with the next ticket. If an approved action is refused, report it and continue; never work around it. Append progress to the handoff's Progress section. At the end of each wave give me the ready-for-review list in plain text. At the end, clean up, write the next handoff if tickets remain, and tell me if this session can close.
 ```

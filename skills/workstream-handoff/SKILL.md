@@ -108,7 +108,14 @@ Use the prompt in `template.md`. The permissions go in it in the first person, a
 words, with their targets named (`permissions.md` in the `workstream` skill says why). Take the
 defaults from the permission menu and change only what the user said in this conversation and
 what the profile's method fields set (`profile.md`): the CI mode and the merge rule shape the
-permission lines and the merge sentence.
+permission lines and the merge sentence. Done when:
+
+- the grant has a sentence for every menu line that is on, read against the menu line by line;
+- the merge sentence is the one `permissions.md` gives for the case (it enables when the user
+  lets the run merge), names the PRs by ticket key and the rule, and spells out the profile's
+  merge fallback command beside any tool;
+- the prompt carries the gate limit: the profile's **gates at once** and **gate count**, or,
+  when the profile has none, one gate at a time and a first-question line that asks for it.
 
 ## 7. Report
 
