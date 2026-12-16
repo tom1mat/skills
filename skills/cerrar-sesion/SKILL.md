@@ -65,8 +65,12 @@ cerramos igual con estos N temas abiertos?" y estas dos opciones:
 - **Seguir en la sesión**: no cierro. Seguimos con el tema que elijas (escribilo en "Other").
 - **Cerrar igual**: llevo cada tema abierto a un hogar que diga qué falta y de quién, y cierro.
 
-Si elige seguir, el skill termina acá: no corras ningún otro paso. La próxima vez que pida
-cerrar, el freno vuelve a mirar lo que quede.
+Si elige seguir, no corras ningún otro paso del skill. En esa misma respuesta listá los temas
+abiertos como lista numerada, uno por ítem: qué es, qué falta y quién tiene la pelota, en el
+mismo orden de la tabla. Después esperá: no empieces a trabajar en ninguno ni propongas por
+cuál arrancar; el usuario elige. Si escribió un tema en "Other", ese es el que eligió: seguí
+con ese después de la lista. La próxima vez que pida cerrar, el freno vuelve a mirar lo que
+quede.
 
 **Saltear el freno** solo si el usuario ya decidió: su mensaje dice "cerrar igual", "cerrá
 igual", "cerrá directo" o "forzá", o contestó "cerrar" (o algo equivalente) a este mismo
@@ -91,9 +95,20 @@ palabras. El veredicto es uno de:
 - **fusionar**: repite otro ítem abierto o una memoria existente; decí cuál.
 - **descartar**: es un detalle de una sola sesión, o el problema ya no existe.
 
-Preguntá con `AskUserQuestion` (`multiSelect`, hasta cuatro opciones, agrupando por veredicto):
-"Aplicar los 'aplicar'", "Descartar los 'descartar'", "Dejar todo abierto", "Seguir con el
-cierre". Hacé lo elegido, sacá del registro lo aplicado y lo descartado, y seguí con el paso 2.
+Debajo de la tabla, para cada **aplicar**, una línea con lo que pasa si se elige: qué se
+escribe, dónde y quién lo hace (vos en esta sesión, o el usuario en otra). Si arreglarlo no
+entra en esta sesión, decilo así.
+
+**Ítem atascado**: si su registro ya muestra dos o más cierres que eligieron aplicarlo sin que
+avanzara, decilo en la tabla ("elegido N veces, sin avance") y no ofrezcas otro "aplicar en
+otra sesión". Las opciones pasan a ser: hacerlo ahora acá, lanzar ya una sesión en background
+con su traspaso (`claude --bg`, si el entorno lo permite), o descartarlo.
+
+Preguntá con `AskUserQuestion` (`multiSelect`, hasta cuatro opciones). Cada opción nombra el
+ítem y la acción concreta, nunca el veredicto: "Arreglar las brechas de workstream ahora, en
+esta sesión", no "Aplicar los 'aplicar'". Si hay más de cuatro, agrupá por veredicto y nombrá
+los ítems en la descripción. Sumá siempre "Dejar abierto" y "Seguir con el cierre". Hacé lo
+elegido, sacá del registro lo aplicado y lo descartado, y seguí con el paso 2.
 
 ### 2. Inventario
 Recorré la sesión entera, no solo el final. Si la conversación fue resumida, el transcript
